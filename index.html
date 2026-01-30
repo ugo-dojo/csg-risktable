@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outsourcing Savings Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            max-width: 1600px;
+            width: 100%;
+            padding: 50px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            color: #1e3a5f;
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 1.05rem;
+        }
+
+        .input-section {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 28px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-size: 1.05rem;
+        }
+
+        .slider-container {
+            position: relative;
+            padding: 12px 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #fbbf24 0%, #f59e0b 100%);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.6);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .slider::-moz-range-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.6);
+        }
+
+        .slider-value {
+            display: inline-block;
+            background: #f59e0b;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-top: 16px;
+            min-width: 65px;
+            text-align: center;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .results-section {
+            margin-top: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .results-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .results-title {
+            text-align: center;
+            color: #f59e0b;
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 35px;
+            padding-bottom: 18px;
+            border-bottom: 3px dotted #e5e7eb;
+        }
+
+        .calculation-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 35px;
+            margin-bottom: 40px;
+            flex-wrap: nowrap;
+            padding: 35px;
+            border: 3px dotted #d1d5db;
+            border-radius: 15px;
+            background: #fafafa;
+        }
+
+        .cost-item {
+            text-align: center;
+        }
+
+        .cost-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .cost-value {
+            color: #1e3a5f;
+            font-size: 1.6rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .operator {
+            color: #9ca3af;
+            font-size: 2.5rem;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .savings-item .cost-label {
+            color: #059669;
+        }
+
+        .savings-highlight {
+            color: #10b981 !important;
+            font-size: 2.1rem !important;
+            font-weight: 800 !important;
+        }
+
+        /* Benefits Section */
+        .benefits-section {
+            margin-top: 60px;
+            padding-top: 50px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .benefits-title {
+            text-align: center;
+            color: #1e3a5f;
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .benefits-subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 1.05rem;
+            margin-bottom: 40px;
+        }
+
+        .benefits-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .benefit-badge {
+            padding: 14px 28px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+            background: white;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .benefit-badge:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .benefit-badge.active {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+            color: white;
+            border-color: #1e3a5f;
+            box-shadow: 0 6px 20px rgba(30, 58, 95, 0.3);
+        }
+
+        .benefit-icon {
+            font-size: 1.3rem;
+        }
+
+        .badge-punchline {
+            text-align: center;
+            color: #1e3a5f;
+            font-style: italic;
+            font-size: 1.05rem;
+            margin-top: 10px;
+            min-height: 30px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        /* Benefits Table */
+        .benefits-table {
+            margin-top: 40px;
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .benefit-column {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .benefit-column-title {
+            font-weight: 700;
+            color: #1e3a5f;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .benefit-item {
+            color: #6b7280;
+            font-size: 0.9rem;
+            padding: 10px 0;
+            line-height: 1.4;
+            border-bottom: 1px dashed #e5e7eb;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+        }
+
+        .benefit-item:last-child {
+            border-bottom: none;
+        }
+
+        .benefit-item.filled {
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .benefit-item.filled::before {
+            content: "•";
+            color: #10b981;
+            font-weight: 700;
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* Score Badges */
+        .score-badges {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            margin-top: 30px;
+            gap: 20px;
+        }
+
+        .score-badge-container {
+            text-align: center;
+            flex: 1;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .score-badge.low {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .score-badge.medium {
+            background: #fed7aa;
+            color: #ea580c;
+        }
+
+        .score-badge.high {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .score-badge.highest {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        /* Final Result */
+        .final-result {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f3f4f6;
+            border-radius: 12px;
+            text-align: center;
+            border: 3px solid;
+        }
+
+        .final-result.low {
+            border-color: #dc2626;
+        }
+
+        .final-result.medium {
+            border-color: #ea580c;
+        }
+
+        .final-result.high {
+            border-color: #d97706;
+        }
+
+        .final-result.highest {
+            border-color: #059669;
+        }
+
+        .final-result.proactive {
+            border-color: #10b981;
+        }
+
+        .final-result-badge {
+            display: inline-block;
+            padding: 12px 30px;
+            background: white;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .final-result-badge.low {
+            color: white;
+            background: #dc2626;
+        }
+
+        .final-result-badge.medium {
+            color: white;
+            background: #ea580c;
+        }
+
+        .final-result-badge.high {
+            color: white;
+            background: #d97706;
+        }
+
+        .final-result-badge.highest {
+            color: white;
+            background: #059669;
+        }
+
+        .final-result-badge.proactive {
+            color: white;
+            background: #10b981;
+        }
+
+        .final-result-text {
+            font-size: 1.15rem;
+            font-weight: 500;
+            line-height: 1.6;
+            color: #374151;
+        }
+
+        .contact-btn {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 40px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 58, 95, 0.3);
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 58, 95, 0.4);
+        }
+
+        @media (max-width: 1200px) {
+            .benefits-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 968px) {
+            .benefits-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px;
+            }
+
+            .header h1 {
+                font-size: 1.7rem;
+            }
+
+            .calculation-display {
+                gap: 20px;
+                flex-wrap: wrap;
+                padding: 25px;
+            }
+
+            .cost-label {
+                font-size: 0.8rem;
+            }
+
+            .cost-value {
+                font-size: 1.3rem;
+            }
+
+            .operator {
+                font-size: 2rem;
+            }
+
+            .benefits-badges {
+                gap: 10px;
+            }
+
+            .benefit-badge {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+
+            .benefits-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Outsourcing Savings Simulator</h1>
+            <p>Calculate your potential savings by outsourcing customs resources</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label for="positions">Number of customs resources to externalise</label>
+                <div class="slider-container">
+                    <input type="range" min="1" max="10" value="1" class="slider" id="positions">
+                    <div style="text-align: center;">
+                        <span class="slider-value" id="positionsValue">1</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="calculate-btn" id="calculateBtn">Calculate Savings</button>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <h2 class="results-title">Your Potential Savings</h2>
+
+            <div class="calculation-display">
+                <div class="cost-item">
+                    <div class="cost-label">In-house Full-Loaded Cost</div>
+                    <div class="cost-value" id="onshoreCost">€110,000</div>
+                </div>
+
+                <div class="operator">−</div>
+
+                <div class="cost-item">
+                    <div class="cost-label">Full Costs of Outsourcing</div>
+                    <div class="cost-value" id="outsourcingCost">€79,200</div>
+                </div>
+
+                <div class="operator">=</div>
+
+                <div class="cost-item savings-item">
+                    <div class="cost-label">Estimated Savings</div>
+                    <div class="cost-value savings-highlight" id="estimatedSavings">€30,800</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="benefits-section">
+            <h2 class="benefits-title">Risk Reduction & Benefits</h2>
+            <p class="benefits-subtitle">Select categories to explore the value delivered</p>
+
+            <div class="benefits-badges">
+                <div class="benefit-badge" data-benefit="classification">
+                    <span class="benefit-icon">🧾</span>
+                    <span>Classification</span>
+                </div>
+                <div class="benefit-badge" data-benefit="clearance">
+                    <span class="benefit-icon">🚚</span>
+                    <span>Customs clearance</span>
+                </div>
+                <div class="benefit-badge" data-benefit="warehouse">
+                    <span class="benefit-icon">🏗️</span>
+                    <span>Bonded warehouse management</span>
+                </div>
+                <div class="benefit-badge" data-benefit="brokerage">
+                    <span class="benefit-icon">🧠</span>
+                    <span>Brokerage management (meta-level, très fort)</span>
+                </div>
+                <div class="benefit-badge" data-benefit="origin">
+                    <span class="benefit-icon">🌍</span>
+                    <span>Origin determination</span>
+                </div>
+            </div>
+
+            <div class="badge-punchline" id="badgePunchline"></div>
+
+            <!-- Benefits Table -->
+            <div class="benefits-table" id="benefitsTable" style="display: none;">
+                <div class="benefits-grid" id="benefitsGrid">
+                    <div class="benefit-column">
+                        <div class="benefit-column-title">Risk mitigation</div>
+                        <div id="riskColumn"></div>
+                    </div>
+                    <div class="benefit-column">
+                        <div class="benefit-column-title">Scalability & resilience</div>
+                        <div id="scalabilityColumn"></div>
+                    </div>
+                    <div class="benefit-column">
+                        <div class="benefit-column-title">Governance & audit readiness</div>
+                        <div id="governanceColumn"></div>
+                    </div>
+                    <div class="benefit-column">
+                        <div class="benefit-column-title">Speed & operational efficiency</div>
+                        <div id="speedColumn"></div>
+                    </div>
+                    <div class="benefit-column">
+                        <div class="benefit-column-title">Strategic focus (time freed internally)</div>
+                        <div id="strategicColumn"></div>
+                    </div>
+                </div>
+
+                <div class="score-badges">
+                    <div class="score-badge-container">
+                        <div class="score-badge low" id="riskScore">Low</div>
+                        <div class="score-label">Risk</div>
+                    </div>
+                    <div class="score-badge-container">
+                        <div class="score-badge low" id="scalabilityScore">Low</div>
+                        <div class="score-label">Scalability</div>
+                    </div>
+                    <div class="score-badge-container">
+                        <div class="score-badge low" id="governanceScore">Low</div>
+                        <div class="score-label">Governance</div>
+                    </div>
+                    <div class="score-badge-container">
+                        <div class="score-badge low" id="speedScore">Low</div>
+                        <div class="score-label">Speed</div>
+                    </div>
+                    <div class="score-badge-container">
+                        <div class="score-badge low" id="strategicScore">Low</div>
+                        <div class="score-label">Strategic</div>
+                    </div>
+                </div>
+
+                <div class="final-result low" id="finalResult" style="display: none;">
+                    <div class="final-result-badge low" id="finalBadge">Risk Exposed</div>
+                    <div class="final-result-text" id="finalText"></div>
+                </div>
+            </div>
+
+            <button class="contact-btn" onclick="window.open('mailto:contact@example.com', '_blank')">
+                Speak to a CSG expert to better control your risk
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Savings data
+        const savingsData = {
+            1: { onshore: 110000, outsourcing: 79200, savings: 30800 },
+            2: { onshore: 220000, outsourcing: 158400, savings: 61600 },
+            3: { onshore: 330000, outsourcing: 225000, savings: 105000 },
+            4: { onshore: 440000, outsourcing: 300000, savings: 140000 },
+            5: { onshore: 550000, outsourcing: 375000, savings: 175000 },
+            6: { onshore: 660000, outsourcing: 430000, savings: 230000 },
+            7: { onshore: 770000, outsourcing: 500000, savings: 270000 },
+            8: { onshore: 880000, outsourcing: 560000, savings: 320000 },
+            9: { onshore: 990000, outsourcing: 620000, savings: 370000 },
+            10: { onshore: 1100000, outsourcing: 680000, savings: 420000 }
+        };
+
+        // Benefits data with all benefits per category
+        const benefitsData = {
+            classification: {
+                punchline: "You reduce dependency on individuals and build a defensible classification position.",
+                benefits: {
+                    risk: ["↓ Risk of misclassification & penalties"],
+                    scalability: ["Faster onboarding of new SKUs"],
+                    governance: ["Audit-ready classification database"],
+                    speed: ["↑ Consistency across countries & entities"],
+                    strategic: ["Reduced dependency on key internal individuals"]
+                }
+            },
+            clearance: {
+                punchline: "You gain operational continuity at the border.",
+                benefits: {
+                    risk: ["↓ Risk of local regulatory non-compliance"],
+                    scalability: ["Crisis handling (strikes, system failures, inspections)"],
+                    governance: ["Clear accountability in case of issues"],
+                    speed: ["↓ Border delays & disruptions", "↑ Predictability of lead times"],
+                    strategic: []
+                }
+            },
+            warehouse: {
+                punchline: "You secure duty suspension regimes and avoid retroactive exposure.",
+                benefits: {
+                    risk: ["↓ Risk of inventory discrepancies", "Reduced exposure to retroactive duty claims"],
+                    scalability: [],
+                    governance: ["Audit-proof reporting to customs authorities", "↑ Compliance with suspension regimes"],
+                    speed: ["Stronger stock traceability"],
+                    strategic: []
+                }
+            },
+            brokerage: {
+                punchline: "You move from broker dependency to broker governance.",
+                benefits: {
+                    risk: ["↓ Risk of broker-driven compliance failures"],
+                    scalability: [],
+                    governance: ["Single governance framework across brokers", "Harmonized KPIs, SLAs and instructions"],
+                    speed: ["Reduced fragmentation & local deviations", "Stronger escalation & remediation mechanisms"],
+                    strategic: []
+                }
+            },
+            origin: {
+                punchline: "You turn origin into a controlled, defensible process.",
+                benefits: {
+                    risk: ["↓ Risk of origin misstatements", "Defensible FTA qualification positions"],
+                    scalability: ["Better anticipation of trade policy changes"],
+                    governance: ["Documented origin methodologies"],
+                    speed: ["Faster response to customs challenges"],
+                    strategic: []
+                }
+            }
+        };
+
+        // Punchlines for all combinations
+        const punchlinesCombinations = {
+            'classification': 'You reduce dependency on individuals and build a defensible classification position.',
+            'clearance': 'You gain operational continuity at the border.',
+            'warehouse': 'You secure duty suspension regimes and avoid retroactive exposure.',
+            'brokerage': 'You move from broker dependency to broker governance.',
+            'origin': 'You turn origin into a controlled, defensible process.',
+            'classification,clearance': 'You build a defensible classification position while ensuring operational continuity at the border.',
+            'classification,warehouse': 'You reduce internal dependency and secure duty suspension regimes through audit-ready processes.',
+            'classification,brokerage': 'You establish robust classification governance while moving from broker dependency to broker control.',
+            'classification,origin': 'You build defensible positions on both classification and origin determination.',
+            'clearance,warehouse': 'You gain border continuity and secure warehouse compliance with audit-proof controls.',
+            'clearance,brokerage': 'You ensure operational continuity while establishing governance over your broker network.',
+            'clearance,origin': 'You maintain border efficiency while turning origin into a controlled process.',
+            'warehouse,brokerage': 'You secure warehouse regimes and establish unified broker governance.',
+            'warehouse,origin': 'You achieve audit-proof warehouse management and defensible origin methodologies.',
+            'brokerage,origin': 'You govern broker relationships while controlling origin determination processes.',
+            'classification,clearance,warehouse': 'You build defensible classification, ensure border continuity, and secure warehouse compliance.',
+            'classification,clearance,brokerage': 'You establish classification governance, border continuity, and broker oversight in one integrated approach.',
+            'classification,clearance,origin': 'You control classification, border operations, and origin determination through expert management.',
+            'classification,warehouse,brokerage': 'You reduce internal dependency, secure warehouse regimes, and govern broker relationships comprehensively.',
+            'classification,warehouse,origin': 'You build audit-ready classification and warehouse processes with defensible origin positions.',
+            'classification,brokerage,origin': 'You establish governance over classification, broker management, and origin determination.',
+            'clearance,warehouse,brokerage': 'You ensure border continuity, warehouse compliance, and unified broker governance.',
+            'clearance,warehouse,origin': 'You maintain operational continuity while securing warehouse regimes and origin processes.',
+            'clearance,brokerage,origin': 'You achieve border efficiency, broker governance, and origin control in one solution.',
+            'warehouse,brokerage,origin': 'You secure warehouse compliance, govern brokers, and control origin across your operations.',
+            'classification,clearance,warehouse,brokerage': 'You achieve full control over classification, border operations, warehouse compliance, and broker governance.',
+            'classification,clearance,warehouse,origin': 'You build a comprehensive compliance framework covering classification, border continuity, warehouse security, and origin determination.',
+            'classification,clearance,brokerage,origin': 'You establish governance across classification, border operations, broker management, and origin processes.',
+            'classification,warehouse,brokerage,origin': 'You reduce internal dependency while governing classification, warehouses, brokers, and origin determination.',
+            'clearance,warehouse,brokerage,origin': 'You ensure operational excellence across border clearance, warehouse compliance, broker oversight, and origin control.',
+            'classification,clearance,warehouse,brokerage,origin': 'You achieve comprehensive customs governance across all critical dimensions: classification, clearance, warehouse management, broker oversight, and origin determination.'
+        };
+
+        // Scoring thresholds per column
+        const scoringThresholds = {
+            risk: { low: [0, 2], medium: [3, 4], high: [5, 6], highest: [7, Infinity] },
+            scalability: { low: [0, 0], medium: [1, 1], high: [2, 2], highest: [3, Infinity] },
+            governance: { low: [0, 0], medium: [1, 2], high: [3, 5], highest: [6, Infinity] },
+            speed: { low: [0, 0], medium: [1, 2], high: [3, 3], highest: [4, Infinity] },
+            strategic: { low: [0, 0], medium: [0, 0], high: [0, 0], highest: [1, Infinity] }
+        };
+
+        // Final result thresholds (sum of all points)
+        const finalResultThresholds = {
+            low: [0, 5],
+            medium: [6, 10],
+            high: [11, 15],
+            proactive: [16, 20],
+            optimized: [21, 25]
+        };
+
+        const slider = document.getElementById('positions');
+        const sliderValue = document.getElementById('positionsValue');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const onshoreCost = document.getElementById('onshoreCost');
+        const outsourcingCost = document.getElementById('outsourcingCost');
+        const estimatedSavings = document.getElementById('estimatedSavings');
+        const benefitBadges = document.querySelectorAll('.benefit-badge');
+        const badgePunchline = document.getElementById('badgePunchline');
+        const benefitsTable = document.getElementById('benefitsTable');
+        const finalResult = document.getElementById('finalResult');
+
+        let selectedBadges = new Set();
+
+        // Format numbers as euros
+        function formatEuro(number) {
+            return '€' + number.toLocaleString('en-US');
+        }
+
+        // Update slider value display
+        slider.addEventListener('input', function() {
+            sliderValue.textContent = this.value;
+        });
+
+        // Calculate and display savings
+        calculateBtn.addEventListener('click', function() {
+            const positions = parseInt(slider.value);
+            const data = savingsData[positions];
+
+            onshoreCost.textContent = formatEuro(data.onshore);
+            outsourcingCost.textContent = formatEuro(data.outsourcing);
+            estimatedSavings.textContent = formatEuro(data.savings);
+
+            resultsSection.classList.add('show');
+
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        });
+
+        // Handle badge multi-select
+        benefitBadges.forEach(badge => {
+            badge.addEventListener('click', function() {
+                const benefitType = this.getAttribute('data-benefit');
+                
+                if (selectedBadges.has(benefitType)) {
+                    selectedBadges.delete(benefitType);
+                    this.classList.remove('active');
+                } else {
+                    selectedBadges.add(benefitType);
+                    this.classList.add('active');
+                }
+
+                updateBenefitsDisplay();
+            });
+        });
+
+        function updateBenefitsDisplay() {
+            // Show punchline based on selected badges
+            if (selectedBadges.size > 0) {
+                const sortedBadges = Array.from(selectedBadges).sort();
+                const combinationKey = sortedBadges.join(',');
+                badgePunchline.textContent = punchlinesCombinations[combinationKey] || '';
+                benefitsTable.style.display = 'block';
+            } else {
+                badgePunchline.textContent = '';
+                benefitsTable.style.display = 'none';
+                return;
+            }
+
+            // Reset columns
+            const columns = ['risk', 'scalability', 'governance', 'speed', 'strategic'];
+            const allBenefits = { risk: [], scalability: [], governance: [], speed: [], strategic: [] };
+
+            // Collect all benefits from selected badges
+            selectedBadges.forEach(badgeType => {
+                const benefits = benefitsData[badgeType].benefits;
+                columns.forEach(column => {
+                    if (benefits[column]) {
+                        allBenefits[column].push(...benefits[column]);
+                    }
+                });
+            });
+
+            // Find max rows needed
+            const maxRows = Math.max(...columns.map(col => allBenefits[col].length));
+
+            // Clear and populate columns
+            columns.forEach(column => {
+                const columnDiv = document.getElementById(`${column}Column`);
+                columnDiv.innerHTML = '';
+
+                for (let i = 0; i < maxRows; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'benefit-item';
+                    
+                    if (allBenefits[column][i]) {
+                        item.textContent = allBenefits[column][i];
+                        item.classList.add('filled');
+                    }
+                    
+                    columnDiv.appendChild(item);
+                }
+            });
+
+            // Update score badges
+            const scores = {};
+            columns.forEach(column => {
+                scores[column] = allBenefits[column].length;
+                updateScoreBadge(`${column}Score`, scores[column], column);
+            });
+
+            // Update final result
+            const totalScore = Object.values(scores).reduce((sum, score) => sum + score, 0);
+            updateFinalResult(totalScore);
+        }
+
+        function updateScoreBadge(id, score, column) {
+            const badge = document.getElementById(id);
+            const thresholds = scoringThresholds[column];
+            
+            badge.classList.remove('low', 'medium', 'high', 'highest');
+            
+            let level = 'low';
+            if (score >= thresholds.highest[0]) {
+                level = 'highest';
+                badge.textContent = 'Highest';
+            } else if (score >= thresholds.high[0] && score <= thresholds.high[1]) {
+                level = 'high';
+                badge.textContent = 'High';
+            } else if (score >= thresholds.medium[0] && score <= thresholds.medium[1]) {
+                level = 'medium';
+                badge.textContent = 'Medium';
+            } else {
+                level = 'low';
+                badge.textContent = 'Low';
+            }
+            
+            badge.classList.add(level);
+        }
+
+        function updateFinalResult(totalScore) {
+            const finalBadge = document.getElementById('finalBadge');
+            const finalText = document.getElementById('finalText');
+            
+            finalResult.classList.remove('low', 'medium', 'high', 'highest', 'proactive');
+            finalBadge.classList.remove('low', 'medium', 'high', 'highest', 'proactive');
+            
+            if (totalScore === 0) {
+                finalResult.style.display = 'none';
+            } else {
+                finalResult.style.display = 'block';
+                
+                let level, badgeText, text;
+                
+                if (totalScore >= finalResultThresholds.optimized[0] && totalScore <= finalResultThresholds.optimized[1]) {
+                    level = 'highest';
+                    badgeText = 'Risk optimized';
+                    text = 'Excellent coverage across all dimensions. Outsourcing provides comprehensive protection and operational excellence.';
+                } else if (totalScore >= finalResultThresholds.proactive[0] && totalScore <= finalResultThresholds.proactive[1]) {
+                    level = 'proactive';
+                    badgeText = 'Risk Proactively managed';
+                    text = 'You have good coverage, but outsourcing can further optimize your operations and reduce dependency.';
+                } else if (totalScore >= finalResultThresholds.high[0] && totalScore <= finalResultThresholds.high[1]) {
+                    level = 'high';
+                    badgeText = 'Risk Controlled';
+                    text = 'You have good coverage, but outsourcing can further optimize your operations and reduce dependency.';
+                } else if (totalScore >= finalResultThresholds.medium[0] && totalScore <= finalResultThresholds.medium[1]) {
+                    level = 'medium';
+                    badgeText = 'Risk Partially controlled';
+                    text = 'Some areas are covered, but gaps remain. Outsourcing can strengthen your position across all dimensions.';
+                } else {
+                    level = 'low';
+                    badgeText = 'Risk exposed';
+                    text = 'Your customs operations carry significant risk exposure. Consider outsourcing to improve control and compliance.';
+                }
+                
+                finalResult.classList.add(level);
+                finalBadge.classList.add(level);
+                finalBadge.textContent = badgeText;
+                finalText.textContent = text;
+            }
+        }
+
+        // Auto-calculate on load
+        window.addEventListener('load', function() {
+            calculateBtn.click();
+        });
+    </script>
+</body>
+</html>
